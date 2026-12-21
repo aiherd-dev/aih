@@ -1275,6 +1275,7 @@ fn run_expose(args: cli::ExposeArgs) -> Result<()> {
         rt.shutdown_timeout(std::time::Duration::from_secs(1));
         return result;
     }
+    let native = matches!(args.action, cli::ExposeAction::Create { native: true, .. });
     let (method, path, body) = match args.action {
         cli::ExposeAction::List => ("GET", "/api/internal/exposures".into(), Vec::new()),
         cli::ExposeAction::Revoke { id } => {
@@ -1287,7 +1288,9 @@ fn run_expose(args: cli::ExposeArgs) -> Result<()> {
                 Vec::new(),
             )
         }
-        cli::ExposeAction::Create { upstream, expires } => {
+        cli::ExposeAction::Create {
+            upstream, expires, ..
+        } => {
             aih::expose::Upstream::parse(&upstream).map_err(AppError::Client)?;
             let split = expires
                 .find(|c: char| !c.is_ascii_digit())
@@ -1328,7 +1331,11 @@ fn run_expose(args: cli::ExposeArgs) -> Result<()> {
     let value: Value =
         serde_json::from_slice(&bytes).map_err(|e| AppError::Client(e.to_string()))?;
     if let Some(url) = value["url"].as_str() {
-        aih::cli_println!("{url}")?;
+        if native {
+            aih::cli_println!("{url}")?;
+        } else {
+            aih::cli_println!("{}", aih::expose::browser_url(url)?)?;
+        }
     } else {
         aih::cli_println!("{}", serde_json::to_string_pretty(&value).unwrap())?;
     }

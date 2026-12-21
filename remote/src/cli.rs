@@ -557,6 +557,9 @@ pub struct ExposeArgs {
 pub enum ExposeAction {
     /// Create a capability (includes writable endpoints; stops on herd restart)
     Create {
+        /// Print an aih+expose link for older CLI clients instead of the browser URL
+        #[arg(long)]
+        native: bool,
         /// Fixed upstream HTTP URL (e.g. http://localhost:3000)
         upstream: String,
         /// Lifetime, for example 30m, 2h or 1d (maximum 7d)

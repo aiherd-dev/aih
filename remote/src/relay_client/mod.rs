@@ -476,6 +476,7 @@ impl Dial {
             }
         }
         let id = match kind {
+            CapabilityKind::Expose if base == crate::expose::WEB_BASE => fields.remove("i"),
             CapabilityKind::Expose => base.strip_prefix("aih+expose://"),
             CapabilityKind::FileShare if base == "https://share.aiherd.dev/" => fields.remove("i"),
             _ => None,

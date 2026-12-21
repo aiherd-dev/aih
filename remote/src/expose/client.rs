@@ -9,6 +9,32 @@ fn err(s: impl Into<String>) -> AppError {
     AppError::Client(s.into())
 }
 
+pub const WEB_BASE: &str = "https://web.aiherd.dev/expose/";
+
+/// Both spellings carry exactly the same authority. Keep the ID and credentials
+/// in the fragment so even the static web host never receives them.
+pub fn browser_url(link: &str) -> Result<String> {
+    let (id, fields) = link
+        .strip_prefix("aih+expose://")
+        .and_then(|s| s.split_once('#'))
+        .ok_or_else(|| err("invalid exposure link"))?;
+    Ok(format!("{WEB_BASE}#i={id}&{fields}"))
+}
+
+#[test]
+fn browser_link_round_trip() {
+    let native = format!(
+        "aih+expose://{}#v=1&k={}&p=https://relay.example",
+        "1".repeat(32),
+        "A".repeat(43)
+    );
+    let web = browser_url(&native).unwrap();
+    assert_eq!(web.split_once('#').unwrap().0, WEB_BASE);
+    assert!(CapabilityClient::parse(&web).is_ok());
+    assert!(CapabilityClient::parse(&web.replace(WEB_BASE, "https://web.aiherd.dev/")).is_err());
+    assert!(CapabilityClient::parse(&format!("{web}&i={}", "2".repeat(32))).is_err());
+}
+
 /// Capability credentials never enter the paired-device credential store.
 pub struct CapabilityClient {
     dial: Arc<Dial>,

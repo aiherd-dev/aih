@@ -4,7 +4,7 @@ Tunnel SSH, local web services and file transfers over encrypted HTTP.
 [aih.dev](https://aih.dev/) has installation instructions and interactive examples.
 
 This is an MIT-licensed snapshot of the Rust CLI and gateway from AIHerd
-6.0.14. The [relay](https://github.com/aiherd-dev/aih-relay) has its own
+6.0.14 with browser links for exposed services. The [relay](https://github.com/aiherd-dev/aih-relay) has its own
 repository.
 
 ## Build on Linux
@@ -39,6 +39,19 @@ To use your own relay, follow the
 [private relay walkthrough](https://aih.dev/#relay). Use the same
 `genesis.json` on both devices. For example, start the host with
 `aih serve --swarm ./genesis.json`.
+
+## Share a local app
+
+With the host signed in and running, use `aih expose create http://localhost:3000`.
+Send the full HTTPS link privately to a trusted teammate. It allows writes to
+every endpoint. They can open it in a browser or use `aih expose connect LINK`
+to listen locally on port 8080. Use `--native` on creation for older recipients.
+Links expire after 24 hours by default. Use `aih expose list` and
+`aih expose revoke ID` to stop access earlier.
+
+The browser needs a public HTTPS relay and service workers. For WebSockets
+use the local listener. The [aih.dev guide](https://github.com/aiherd-dev/aih.dev)
+has its own source repository.
 
 ## Scope
 
