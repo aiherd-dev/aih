@@ -1,0 +1,15 @@
+[package]
+license.workspace = true
+repository.workspace = true
+publish = false
+name = "wsio"
+version = "0.1.0"
+edition = "2021"
+description = "AsyncRead/AsyncWrite over a WebSocket message stream, for the aih tunnel"
+
+[dependencies]
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+tokio = { version = "1.50", features = ["io-util"] }
+
+[dev-dependencies]
+tokio = { version = "1.50", features = ["io-util", "macros", "rt"] }

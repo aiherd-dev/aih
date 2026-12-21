@@ -1,0 +1,36 @@
+[package]
+license.workspace = true
+repository.workspace = true
+publish = false
+name = "aih-ohttp"
+version = "0.1.0"
+edition = "2021"
+description = "OHTTP (RFC 9458, mode_psk) key schedule, records, and encapsulation shared by aih and aih-proxy"
+
+[dependencies]
+hpke = { version = "0.14", default-features = false, features = ["alloc", "x25519", "aes", "getrandom"] }
+ed25519-dalek = { version = "3", default-features = false, features = ["fast"] }
+hkdf = "0.12"
+sha2 = "0.10"
+# ⚠️ RustCrypto runtime-detects AES-NI on x86 but **not** ARMv8-CE: the `aes`
+# 0.8 backend for aarch64 is behind `--cfg aes_armv8`, which .cargo/config.toml
+# supplies. Without it every phone, every Apple silicon Mac and the relay fall
+# back to the portable software AES — measured at 208 MB/s against 781 with the
+# flag (`cargo test --release -p aih-ohttp --test chunk_throughput`).
+# 0.11 is not a bump away: it moves to hybrid_array and does not match `hpke`.
+aes-gcm = { version = "0.10", default-features = false, features = ["alloc", "aes"] }
+# RFC 9292, the inner encoding OHTTP seals. Pure Rust (thiserror only),
+# so it crosses to iOS and Android as cleanly as the rest of this crate.
+bhttp = "0.8"
+# 0.4 because that is what `hpke` already pulls: one version, and on wasm
+# the `wasm_js` feature alone picks the browser backend — no rustflag.
+getrandom = "0.4"
+
+# The browser build (ohttpwasm): crypto.getRandomValues for the RNG, and a
+# clock, because std's SystemTime panics on wasm32-unknown-unknown.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }
+js-sys = "0.3"
+
+[dev-dependencies]
+serde_json = "1"

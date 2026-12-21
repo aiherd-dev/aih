@@ -1,0 +1,23 @@
+[Unit]
+Description=aih gateway
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/aih serve
+StateDirectory=aiherd
+StateDirectoryMode=0700
+WorkingDirectory=%S/aiherd
+# A clean SIGTERM exit parks SSH sessions that need a successor; `stop` still stops.
+Restart=always
+RestartSec=3
+UMask=0077
+# User managers do not read shell startup files. Include common agent paths.
+Environment="PATH=%h/.local/bin:%h/.cargo/bin:%h/.bun/bin:/usr/local/bin:/usr/bin:/bin"
+# A headless herd never launches browser/desktop helpers in the service.
+UnsetEnvironment=DISPLAY WAYLAND_DISPLAY
+# The FD keeper owns retained terminal processes across herd restarts.
+# The gateway stops its sidecar; after a gateway crash the sidecar exits on parent change.
+KillMode=process
+
+[Install]
+WantedBy=default.target

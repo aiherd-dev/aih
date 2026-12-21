@@ -1,0 +1,16 @@
+[package]
+license.workspace = true
+repository.workspace = true
+publish = false
+name = "aih-fdkeeper"
+version = "0.5.7"
+edition = "2021"
+description = "Holds pty masters and sockets so they survive the herd that opened them"
+
+[[bin]]
+name = "aih-fdkeeper"
+path = "src/main.rs"
+
+[dependencies]
+aih-platform = { path = "../platform" }
+libc = "0.2"

@@ -1,0 +1,31 @@
+[package]
+license.workspace = true
+repository.workspace = true
+publish = false
+name = "aih-auth"
+version = "0.1.0"
+edition = "2021"
+description = "AIHerd device login client and account verification"
+
+[dependencies]
+aih-swarm = { path = "../swarm", features = ["network"] }
+anyhow = "1"
+base64 = "0.22"
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1.50", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+tracing = "0.1"
+url = "2"
+time = "0.3"
+
+[dev-dependencies]
+axum = "0.8.8"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+aih-platform = { path = "../platform" }

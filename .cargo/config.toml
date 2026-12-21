@@ -1,0 +1,12 @@
+# The ARMv8 crypto instructions, which is where every client actually runs.
+#
+# RustCrypto's `aes` 0.8 detects AES-NI on x86 by itself but gates its aarch64
+# backend behind this cfg, so without it an iPhone, an Apple silicon Mac and an
+# arm64 relay all seal with portable software AES. Measured on this laptop:
+# 208 MB/s sealing without, 781 MB/s with — and every sealed byte of a screen,
+# a shell and an event stream pays it (docs/vnc-relay.md §9).
+#
+# ⚠️ A `RUSTFLAGS` in the environment replaces this wholesale rather than
+# adding to it, so a build that sets its own flags must repeat this one.
+[target.'cfg(target_arch = "aarch64")']
+rustflags = ["--cfg", "aes_armv8"]

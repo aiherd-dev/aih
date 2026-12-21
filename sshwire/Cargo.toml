@@ -1,0 +1,10 @@
+[package]
+license.workspace = true
+repository.workspace = true
+publish = false
+name = "aih-sshwire"
+version = "0.1.0"
+edition = "2021"
+description = "The ssh-over-relay packet codec and the client half of a shell session"
+
+[dependencies]

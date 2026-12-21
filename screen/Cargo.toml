@@ -1,0 +1,10 @@
+[package]
+license.workspace = true
+repository.workspace = true
+publish = false
+name = "aih-screen"
+version = "0.1.0"
+edition = "2021"
+description = "Recognise tables in a terminal screen, and read their cells"
+
+[dependencies]
