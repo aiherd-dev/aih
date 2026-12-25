@@ -14,7 +14,7 @@ use axum::{
     Json, Router,
 };
 use base64::Engine;
-pub use client::{browser_url, connect, CapabilityClient, WEB_BASE};
+pub use client::{browser_url, connect, CapabilityClient, LEGACY_WEB_BASE, WEB_BASE};
 use http_body_util::{BodyExt, Full};
 use hyper_util::rt::TokioIo;
 use std::{

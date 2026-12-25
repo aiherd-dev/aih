@@ -9,7 +9,8 @@ fn err(s: impl Into<String>) -> AppError {
     AppError::Client(s.into())
 }
 
-pub const WEB_BASE: &str = "https://web.aiherd.dev/expose/";
+pub const WEB_BASE: &str = "https://expose.aiherd.dev/";
+pub const LEGACY_WEB_BASE: &str = "https://web.aiherd.dev/expose/";
 
 /// Both spellings carry exactly the same authority. Keep the ID and credentials
 /// in the fragment so even the static web host never receives them.
@@ -30,7 +31,13 @@ fn browser_link_round_trip() {
     );
     let web = browser_url(&native).unwrap();
     assert_eq!(web.split_once('#').unwrap().0, WEB_BASE);
+    assert!(web.starts_with("https://expose.aiherd.dev/#i="));
     assert!(CapabilityClient::parse(&web).is_ok());
+    assert!(CapabilityClient::parse(&web.replace(WEB_BASE, LEGACY_WEB_BASE)).is_ok());
+    assert!(
+        CapabilityClient::parse(&web.replace(WEB_BASE, "https://expose.aiherd.dev.example/"))
+            .is_err()
+    );
     assert!(CapabilityClient::parse(&web.replace(WEB_BASE, "https://web.aiherd.dev/")).is_err());
     assert!(CapabilityClient::parse(&format!("{web}&i={}", "2".repeat(32))).is_err());
 }
